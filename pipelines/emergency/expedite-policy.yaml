@@ -1,0 +1,24 @@
+# Expedited path: what changes vs the standard paved road.
+# The pipeline reads this when the execution is started with variable CHANGE_TYPE=emergency.
+trigger:
+  requires: [incident_id]          # INC-#### validated against the incident tool API
+  allowed_severity: [SEV1, SEV2]
+gates:
+  never_skipped: [secret-scan, unit-tests-smoke, sbom, vuln-critical-and-kev, signing, iac-policy, prod-approval]
+  reduced:
+    unit-tests: smoke-suite        # tagged @smoke, under 5 minutes
+    vuln-policy: block critical + known-exploited only (high-with-fix becomes warn + follow-up ticket)
+  deferred_until_reconciliation: [integration-tests, e2e-tests, performance-tests, staging-soak]
+progressive_delivery:
+  ecs: { stepPercent: 25, stepBakeTime: 3m }   # still canary, still alarm rollback
+  lambda: Canary10Percent5Minutes             # unchanged: already fast
+approval:
+  approvers: incident-commander + one engineer from the owning team (not the author)
+access:
+  permission_set: EmergencyChange
+  broker: TEAM (temporary elevated access management)
+  max_duration: 2h
+reconciliation:
+  deadline_hours: 48
+  steps: [full-pipeline-on-same-commit, drift-detection, codify-manual-changes, post-incident-review]
+  metric: emergency_changes_unreconciled (control metric, reported weekly)

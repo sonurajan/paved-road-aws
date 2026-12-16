@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowWorkloadServices",
+      "Effect": "Allow",
+      "Action": ["ecs:*", "elasticloadbalancing:*", "ec2:*", "lambda:*", "codedeploy:*", "cloudwatch:*", "logs:*", "events:*", "sqs:*", "sns:*", "dynamodb:*", "s3:*", "kms:Decrypt", "kms:GenerateDataKey", "kms:CreateGrant", "kms:DescribeKey", "ssm:GetParameter*", "secretsmanager:GetSecretValue", "appconfig:*", "eks:CreatePodIdentityAssociation", "eks:DeletePodIdentityAssociation", "eks:DescribePodIdentityAssociation", "iam:PassRole", "iam:GetRole", "iam:CreateRole", "iam:DeleteRole", "iam:TagRole", "iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PutRolePermissionsBoundary", "cloudformation:*"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RolesCreatedByTeamsMustCarryThisBoundary",
+      "Effect": "Deny",
+      "Action": ["iam:CreateRole", "iam:PutRolePermissionsBoundary"],
+      "Resource": "*",
+      "Condition": { "StringNotEquals": { "iam:PermissionsBoundary": "arn:aws:iam::*:policy/acme-workload-boundary" } }
+    },
+    {
+      "Sid": "NoPrivilegeEscalationOrOrgChanges",
+      "Effect": "Deny",
+      "Action": ["iam:CreateUser", "iam:CreateAccessKey", "iam:DeleteRolePermissionsBoundary", "organizations:*", "account:*", "sso:*"],
+      "Resource": "*"
+    }
+  ]
+}

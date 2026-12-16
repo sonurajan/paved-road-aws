@@ -1,0 +1,103 @@
+# Argo Rollouts canary for EKS workloads. The pipeline substitutes IMAGE_DIGEST.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: catalog-svc
+  namespace: catalog-svc
+  labels: { acme.io/team: catalog, acme.io/critical: "false" }
+spec:
+  replicas: 6
+  revisionHistoryLimit: 3
+  selector: { matchLabels: { app: catalog-svc } }
+  strategy:
+    canary:
+      canaryService: catalog-svc-canary
+      stableService: catalog-svc-stable
+      trafficRouting:
+        alb:
+          ingress: catalog-svc
+          servicePort: 80
+      analysis:
+        templates: [ { templateName: acme-cloudwatch-golden-signals } ]
+        startingStep: 1
+        args:
+          - { name: tg-canary, value: "targetgroup/k8s-catalog-canary/0123456789abcdef" }
+          - { name: lb, value: "app/k8s-catalog-alb/0123456789abcdef" }
+      steps:
+        - setWeight: 10
+        - pause: { duration: 10m }
+        - setWeight: 50
+        - pause: { duration: 10m }
+        - setWeight: 100
+  template:
+    metadata: { labels: { app: catalog-svc } }
+    spec:
+      serviceAccountName: catalog-svc   # bound to an IAM role via EKS Pod Identity (CDK stage)
+      containers:
+        - name: app
+          image: 222222222222.dkr.ecr.ap-southeast-1.amazonaws.com/catalog/catalog-svc@IMAGE_DIGEST
+          ports: [ { containerPort: 8080 } ]
+          readinessProbe: { httpGet: { path: /health, port: 8080 } }
+          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+          resources: { requests: { cpu: 250m, memory: 256Mi }, limits: { memory: 512Mi } }
+---
+# Analysis uses Argo Rollouts' CloudWatch metric provider: same signals and thresholds as ECS and Lambda.
+apiVersion: argoproj.io/v1alpha1
+kind: ClusterAnalysisTemplate
+metadata:
+  name: acme-cloudwatch-golden-signals
+spec:
+  args: [ { name: tg-canary }, { name: lb } ]
+  metrics:
+    - name: canary-5xx-rate
+      interval: 1m
+      count: 10
+      failureLimit: 2
+      successCondition: "all(result[0].Values, {# <= 1})"
+      provider:
+        cloudWatch:
+          interval: 5m
+          metricDataQueries:
+            - id: rate
+              expression: "IF(req > 20, 100 * err / req, 0)"
+            - id: err
+              returnData: false
+              metricStat:
+                metric:
+                  namespace: AWS/ApplicationELB
+                  metricName: HTTPCode_Target_5XX_Count
+                  dimensions:
+                    - { name: TargetGroup, value: "{{args.tg-canary}}" }
+                    - { name: LoadBalancer, value: "{{args.lb}}" }
+                period: 60
+                stat: Sum
+            - id: req
+              returnData: false
+              metricStat:
+                metric:
+                  namespace: AWS/ApplicationELB
+                  metricName: RequestCount
+                  dimensions:
+                    - { name: TargetGroup, value: "{{args.tg-canary}}" }
+                    - { name: LoadBalancer, value: "{{args.lb}}" }
+                period: 60
+                stat: Sum
+    - name: canary-p99-latency
+      interval: 1m
+      count: 10
+      failureLimit: 2
+      successCondition: "all(result[0].Values, {# <= 1.2})"
+      provider:
+        cloudWatch:
+          interval: 5m
+          metricDataQueries:
+            - id: p99
+              metricStat:
+                metric:
+                  namespace: AWS/ApplicationELB
+                  metricName: TargetResponseTime
+                  dimensions:
+                    - { name: TargetGroup, value: "{{args.tg-canary}}" }
+                    - { name: LoadBalancer, value: "{{args.lb}}" }
+                period: 60
+                stat: p99

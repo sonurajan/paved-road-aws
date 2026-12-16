@@ -1,0 +1,23 @@
+# Vulnerability gate policy (owned by Security, versioned with the paved road).
+# Severity alone is not enough: the gate blocks on severity AND fix availability,
+# and treats known-exploited (CISA KEV) findings as critical regardless of CVSS.
+block:
+  - severity: CRITICAL
+  - severity: HIGH
+    fix_available: true
+  - known_exploited: true          # CISA KEV signal from Inspector
+  - exploit_available: true
+    fix_available: true
+warn:
+  - severity: HIGH
+    fix_available: false
+  - severity: MEDIUM
+sla_days:                           # remediation SLA once a finding is first seen in prod
+  CRITICAL: 7
+  HIGH: 30
+  MEDIUM: 90
+exceptions:
+  max_days: 30                      # an exception can never exceed 30 days
+  approvers:
+    CRITICAL: security-risk-acceptance-board
+    HIGH: service-owner-and-appsec

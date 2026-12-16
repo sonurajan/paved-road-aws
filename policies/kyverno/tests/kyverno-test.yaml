@@ -1,0 +1,39 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: acme-workload-baseline
+policies:
+  - ../verify-images.yaml
+resources:
+  - resources.yaml
+results:
+  - policy: acme-workload-baseline
+    rule: only-shared-registry
+    resources: [good-pod]
+    kind: Pod
+    result: pass
+  - policy: acme-workload-baseline
+    rule: only-shared-registry
+    resources: [dockerhub-pod]
+    kind: Pod
+    result: fail
+  - policy: acme-workload-baseline
+    rule: require-digest
+    resources: [good-pod]
+    kind: Pod
+    result: pass
+  - policy: acme-workload-baseline
+    rule: require-digest
+    resources: [tag-pod]
+    kind: Pod
+    result: fail
+  - policy: acme-workload-baseline
+    rule: no-privileged-run-as-non-root
+    resources: [good-pod]
+    kind: Pod
+    result: pass
+  - policy: acme-workload-baseline
+    rule: no-privileged-run-as-non-root
+    resources: [root-pod]
+    kind: Pod
+    result: fail

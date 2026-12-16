@@ -1,0 +1,89 @@
+---
+- name: compliant bucket passes
+  input:
+    Resources:
+      B:
+        Type: AWS::S3::Bucket
+        Properties:
+          BucketEncryption: { ServerSideEncryptionConfiguration: [ { ServerSideEncryptionByDefault: { SSEAlgorithm: aws:kms } } ] }
+          PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+  expectations:
+    rules:
+      S3_ENCRYPTED_AND_PRIVATE: PASS
+- name: public unencrypted bucket fails
+  input:
+    Resources:
+      B: { Type: AWS::S3::Bucket, Properties: {} }
+  expectations:
+    rules:
+      S3_ENCRYPTED_AND_PRIVATE: FAIL
+- name: admin wildcard policy fails
+  input:
+    Resources:
+      P:
+        Type: AWS::IAM::Policy
+        Properties:
+          PolicyDocument: { Statement: [ { Effect: Allow, Action: '*', Resource: '*' } ] }
+  expectations:
+    rules:
+      IAM_NO_ADMIN_WILDCARD: FAIL
+- name: scoped policy passes
+  input:
+    Resources:
+      P:
+        Type: AWS::IAM::Policy
+        Properties:
+          PolicyDocument: { Statement: [ { Effect: Allow, Action: [ 's3:GetObject' ], Resource: 'arn:aws:s3:::b/*' } ] }
+  expectations:
+    rules:
+      IAM_NO_ADMIN_WILDCARD: PASS
+- name: rolling ECS deployment without alarms fails
+  input:
+    Resources:
+      S:
+        Type: AWS::ECS::Service
+        Properties:
+          DeploymentConfiguration: { Strategy: ROLLING, DeploymentCircuitBreaker: { Enable: true, Rollback: true } }
+  expectations:
+    rules:
+      ECS_PROGRESSIVE_WITH_ROLLBACK: FAIL
+- name: canary ECS deployment with alarm rollback passes
+  input:
+    Resources:
+      S:
+        Type: AWS::ECS::Service
+        Properties:
+          DeploymentConfiguration:
+            Strategy: CANARY
+            Alarms: { Enable: true, Rollback: true, AlarmNames: [ a ] }
+            DeploymentCircuitBreaker: { Enable: true, Rollback: true }
+  expectations:
+    rules:
+      ECS_PROGRESSIVE_WITH_ROLLBACK: PASS
+- name: writable root filesystem fails
+  input:
+    Resources:
+      T:
+        Type: AWS::ECS::TaskDefinition
+        Properties:
+          ContainerDefinitions: [ { Name: app, Image: x, ReadonlyRootFilesystem: false } ]
+  expectations:
+    rules:
+      ECS_TASK_HARDENED: FAIL
+- name: unsigned workload Lambda fails
+  input:
+    Resources:
+      F: { Type: AWS::Lambda::Function, Properties: { Runtime: nodejs22.x } }
+  expectations:
+    rules:
+      LAMBDA_CODE_SIGNED: FAIL
+- name: exempt platform hook is skipped
+  input:
+    Resources:
+      F:
+        Type: AWS::Lambda::Function
+        Metadata: { 'acme:signing-exempt': 'platform-owned deployment hook from pinned paved-road library' }
+        Properties: { Runtime: python3.13 }
+  expectations:
+    rules:
+      LAMBDA_CODE_SIGNED: SKIP

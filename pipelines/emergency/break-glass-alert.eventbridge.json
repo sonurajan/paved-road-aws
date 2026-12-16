@@ -1,0 +1,18 @@
+{
+  "Description": "Alert on any use of the break-glass role or the EmergencyChange permission set in any prod account",
+  "EventPattern": {
+    "source": ["aws.sts", "aws.signin"],
+    "detail-type": ["AWS API Call via CloudTrail", "AWS Console Sign In via CloudTrail"],
+    "detail": {
+      "eventName": ["AssumeRole", "AssumeRoleWithSAML", "ConsoleLogin"],
+      "$or": [
+        { "requestParameters": { "roleArn": [{ "suffix": ":role/acme-break-glass" }] } },
+        { "userIdentity": { "arn": [{ "wildcard": "*AWSReservedSSO_EmergencyChange_*" }] } }
+      ]
+    }
+  },
+  "Targets": [
+    { "Id": "page-security-oncall", "Arn": "arn:aws:sns:ap-southeast-1:444444444444:acme-security-page" },
+    { "Id": "evidence-bus", "Arn": "arn:aws:events:ap-southeast-1:333333333333:event-bus/acme-delivery-events" }
+  ]
+}

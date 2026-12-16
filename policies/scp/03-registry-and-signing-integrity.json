@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyCiMayPushToSharedRegistry",
+      "Effect": "Deny",
+      "Action": ["ecr:PutImage", "ecr:CompleteLayerUpload", "ecr:BatchDeleteImage", "ecr:DeleteRepository", "ecr:SetRepositoryPolicy", "ecr:PutImageTagMutability", "ecr:PutRegistryScanningConfiguration"],
+      "Resource": "arn:aws:ecr:*:222222222222:repository/*",
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalArn": ["arn:aws:iam::111111111111:role/*-BuildAndAttest*", "arn:aws:iam::*:role/AWSControlTowerExecution"] }
+      }
+    },
+    {
+      "Sid": "OnlyPlatformMayChangeSigning",
+      "Effect": "Deny",
+      "Action": ["signer:PutSigningProfile", "signer:CancelSigningProfile", "signer:RevokeSignature", "signer:RevokeSigningProfile", "signer:AddProfilePermission", "signer:RemoveProfilePermission", "lambda:DeleteCodeSigningConfig", "lambda:UpdateCodeSigningConfig", "lambda:DeleteFunctionCodeSigningConfig"],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalArn": ["arn:aws:iam::222222222222:role/acme-platform-signing-admin", "arn:aws:iam::*:role/cdk-hnb659fds-cfn-exec-role-*", "arn:aws:iam::*:role/AWSControlTowerExecution"] }
+      }
+    }
+  ]
+}

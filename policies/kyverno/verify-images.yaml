@@ -1,0 +1,94 @@
+# Admission controls for EKS (Kyverno). Applied cluster-wide by the platform team;
+# team namespaces cannot opt out. Signature verification uses the AWS Signer
+# Notation plugin through Kyverno's Notary verifier with the Acme release cert.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: acme-verify-release-signature
+  annotations:
+    policies.kyverno.io/title: Verify AWS Signer signature on release images
+    policies.kyverno.io/severity: high
+spec:
+  validationFailureAction: Enforce
+  webhookTimeoutSeconds: 15
+  failurePolicy: Fail
+  background: false
+  rules:
+    - name: verify-signature
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaceSelector:
+                matchLabels:
+                  acme.io/tier: workload
+      verifyImages:
+        - type: Notary
+          imageReferences:
+            - "222222222222.dkr.ecr.ap-southeast-1.amazonaws.com/*"
+          attestors:
+            - count: 1
+              entries:
+                - certificates:
+                    cert: |-
+                      -----BEGIN CERTIFICATE-----
+                      FICTITIOUS-PLACEHOLDER-AWS-SIGNER-ROOT-CERT
+                      -----END CERTIFICATE-----
+          mutateDigest: true
+          verifyDigest: true
+          required: true
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: acme-workload-baseline
+  annotations:
+    policies.kyverno.io/title: Workload baseline (registry, digest, non-root, no privilege)
+    policies.kyverno.io/severity: high
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: only-shared-registry
+      match:
+        any:
+          - resources: { kinds: [Pod] }
+      exclude:
+        any:
+          - resources: { namespaces: [kube-system, kyverno, argo-rollouts] }
+      validate:
+        message: "Images must come from the Acme shared ECR registry (222222222222)."
+        pattern:
+          spec:
+            containers:
+              - image: "222222222222.dkr.ecr.ap-southeast-1.amazonaws.com/*"
+    - name: require-digest
+      match:
+        any:
+          - resources: { kinds: [Pod] }
+      exclude:
+        any:
+          - resources: { namespaces: [kube-system, kyverno, argo-rollouts] }
+      validate:
+        message: "Images must be pinned by digest (@sha256:...)."
+        pattern:
+          spec:
+            containers:
+              - image: "*@sha256:*"
+    - name: no-privileged-run-as-non-root
+      match:
+        any:
+          - resources: { kinds: [Pod] }
+      exclude:
+        any:
+          - resources: { namespaces: [kube-system, kyverno, argo-rollouts] }
+      validate:
+        message: "Containers must run as non-root, without privilege escalation, with a read-only root filesystem."
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  runAsNonRoot: true
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  =(privileged): false

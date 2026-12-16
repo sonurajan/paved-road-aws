@@ -1,0 +1,18 @@
+{
+  "sbom": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "vulnerabilities": [
+      {"id": "CVE-2026-11111", "ratings": [{"severity": "critical"}],
+       "properties": [{"name": "amazon:inspector:sbom_scanner:fixed_version:comp-1", "value": "2.3.2"}],
+       "affects": [{"ref": "comp-1"}]},
+      {"id": "CVE-2026-22222", "ratings": [{"severity": "high"}],
+       "properties": [{"name": "amazon:inspector:sbom_scanner:fixed_version:comp-2", "value": "1.0.1"}],
+       "affects": [{"ref": "comp-2"}]},
+      {"id": "CVE-2026-33333", "ratings": [{"severity": "high"}], "properties": [], "affects": [{"ref": "comp-3"}]},
+      {"id": "CVE-2026-44444", "ratings": [{"severity": "low"}],
+       "properties": [{"name": "amazon:inspector:sbom_scanner:cisa_kev_date_added", "value": "2026-10-01"}],
+       "affects": [{"ref": "comp-4"}]}
+    ]
+  }
+}

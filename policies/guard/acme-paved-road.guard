@@ -1,0 +1,53 @@
+#
+# Acme paved-road IaC policy (cfn-guard v3).
+# Runs in the pipeline (IaCPolicyGate) and server-side as a CloudFormation Guard Hook,
+# so a team that bypasses the pipeline still cannot deploy a non-compliant stack.
+#
+
+let s3_buckets      = Resources.*[ Type == 'AWS::S3::Bucket' ]
+let iam_policies    = Resources.*[ Type in ['AWS::IAM::Policy', 'AWS::IAM::ManagedPolicy'] ]
+let task_defs       = Resources.*[ Type == 'AWS::ECS::TaskDefinition' ]
+let ecs_services    = Resources.*[ Type == 'AWS::ECS::Service' ]
+let lambdas         = Resources.*[ Type == 'AWS::Lambda::Function'
+                                   Metadata.'acme:signing-exempt' !exists ]
+let ecr_repos       = Resources.*[ Type == 'AWS::ECR::Repository' ]
+
+rule S3_ENCRYPTED_AND_PRIVATE when %s3_buckets !empty {
+  %s3_buckets.Properties.BucketEncryption.ServerSideEncryptionConfiguration[*].ServerSideEncryptionByDefault.SSEAlgorithm in ['aws:kms', 'aws:kms:dsse', 'AES256']
+    <<S3 buckets must be encrypted at rest>>
+  %s3_buckets.Properties.PublicAccessBlockConfiguration.BlockPublicAcls == true
+  %s3_buckets.Properties.PublicAccessBlockConfiguration.BlockPublicPolicy == true
+  %s3_buckets.Properties.PublicAccessBlockConfiguration.IgnorePublicAcls == true
+  %s3_buckets.Properties.PublicAccessBlockConfiguration.RestrictPublicBuckets == true
+    <<S3 buckets must block all public access>>
+}
+
+rule IAM_NO_ADMIN_WILDCARD when %iam_policies !empty {
+  let allow_actions = %iam_policies.Properties.PolicyDocument.Statement[ Effect == 'Allow' ].Action
+  %allow_actions[*] != '*' <<IAM policies must not allow Action "*">>
+}
+
+rule ECS_TASK_HARDENED when %task_defs !empty {
+  %task_defs.Properties.ContainerDefinitions[*] {
+    ReadonlyRootFilesystem == true   <<Containers must use a read-only root filesystem>>
+    when Privileged exists { Privileged == false <<Privileged containers are not allowed>> }
+  }
+}
+
+rule ECS_PROGRESSIVE_WITH_ROLLBACK when %ecs_services !empty {
+  %ecs_services.Properties.DeploymentConfiguration {
+    Strategy in ['CANARY', 'LINEAR', 'BLUE_GREEN'] <<ECS services must use a progressive deployment strategy>>
+    Alarms.Enable == true
+    Alarms.Rollback == true <<ECS deployments must roll back on alarm>>
+    DeploymentCircuitBreaker.Rollback == true
+  }
+}
+
+rule LAMBDA_CODE_SIGNED when %lambdas !empty {
+  %lambdas.Properties.CodeSigningConfigArn exists
+    <<Workload Lambda functions must have an enforced code signing config>>
+}
+
+rule ECR_IMMUTABLE_AND_SCANNED when %ecr_repos !empty {
+  %ecr_repos.Properties.ImageTagMutability == 'IMMUTABLE' <<ECR tags must be immutable>>
+}

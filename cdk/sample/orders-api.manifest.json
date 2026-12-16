@@ -1,0 +1,6 @@
+{
+  "repository": "orders/orders-api",
+  "digest": "sha256:3f1c9a8e0b7d6c5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a",
+  "commit": "9d2f4c1a7b3e5f60812a4b6c8d0e2f4a6b8c0d1e",
+  "sbomUri": "s3://acme-delivery-evidence-333333333333/sbom/orders-api/9d2f4c1a.cdx.json"
+}

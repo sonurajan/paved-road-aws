@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Pod
+metadata: { name: good-pod, namespace: catalog-svc }
+spec:
+  containers:
+    - name: app
+      image: 222222222222.dkr.ecr.ap-southeast-1.amazonaws.com/catalog/catalog-svc@sha256:aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66
+      securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: dockerhub-pod, namespace: catalog-svc }
+spec:
+  containers:
+    - name: app
+      image: docker.io/library/nginx@sha256:aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66
+      securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: tag-pod, namespace: catalog-svc }
+spec:
+  containers:
+    - name: app
+      image: 222222222222.dkr.ecr.ap-southeast-1.amazonaws.com/catalog/catalog-svc:latest
+      securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: root-pod, namespace: catalog-svc }
+spec:
+  containers:
+    - name: app
+      image: 222222222222.dkr.ecr.ap-southeast-1.amazonaws.com/catalog/catalog-svc@sha256:aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66
+      securityContext: { runAsNonRoot: false, privileged: true }

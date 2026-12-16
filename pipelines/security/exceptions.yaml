@@ -1,0 +1,17 @@
+# Risk-based exceptions. Every entry expires; expired entries are ignored by the gate,
+# so the build fails again automatically (no silent, permanent bypass).
+- id: EXC-2026-0142
+  service: orders-api
+  finding: CVE-2026-11111
+  package: libexample@2.3.1
+  reason: "Not reachable: vulnerable XML parser is not on any request path (reachability analysis attached in ticket)"
+  compensating_control: "WAF rule acme-xml-block; parser disabled by config flag"
+  approved_by: appsec-lead@acme.example
+  expires: 2027-01-10
+- id: EXC-2026-0098
+  service: orders-api
+  finding: CVE-2026-22222
+  package: oldlib@1.0.0
+  reason: "Vendor fix pending"
+  approved_by: appsec-lead@acme.example
+  expires: 2026-11-30   # already expired: the gate will block on this again

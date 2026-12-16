@@ -1,0 +1,50 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ProdWritesOnlyFromPipelineOrBreakGlass",
+      "Effect": "Deny",
+      "Action": [
+        "cloudformation:CreateStack", "cloudformation:UpdateStack", "cloudformation:DeleteStack",
+        "cloudformation:ExecuteChangeSet", "cloudformation:CreateChangeSet",
+        "ecs:UpdateService", "ecs:CreateService", "ecs:DeleteService", "ecs:RegisterTaskDefinition",
+        "lambda:UpdateFunctionCode", "lambda:UpdateFunctionConfiguration", "lambda:UpdateAlias", "lambda:PublishVersion",
+        "codedeploy:CreateDeployment",
+        "eks:UpdateClusterConfig", "eks:CreateAccessEntry", "eks:AssociateAccessPolicy",
+        "rds:ModifyDBInstance", "rds:ModifyDBCluster",
+        "ec2:AuthorizeSecurityGroupIngress", "ec2:ModifyInstanceAttribute",
+        "iam:CreateRole", "iam:PutRolePolicy", "iam:AttachRolePolicy", "iam:UpdateAssumeRolePolicy"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/cdk-hnb659fds-cfn-exec-role-*",
+            "arn:aws:iam::*:role/cdk-hnb659fds-deploy-role-*",
+            "arn:aws:iam::*:role/acme-eks-deployer-*",
+            "arn:aws:iam::*:role/acme-break-glass",
+            "arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_EmergencyChange_*",
+            "arn:aws:iam::*:role/AWSControlTowerExecution"
+          ]
+        },
+        "BoolIfExists": { "aws:ViaAWSService": "false" }
+      }
+    },
+    {
+      "Sid": "ProtectPlatformRolesFromTampering",
+      "Effect": "Deny",
+      "Action": [
+        "iam:DeleteRole", "iam:UpdateAssumeRolePolicy", "iam:PutRolePolicy", "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy", "iam:DeleteRolePolicy", "iam:PutRolePermissionsBoundary", "iam:DeleteRolePermissionsBoundary"
+      ],
+      "Resource": [
+        "arn:aws:iam::*:role/cdk-hnb659fds-*",
+        "arn:aws:iam::*:role/acme-break-glass",
+        "arn:aws:iam::*:role/acme-eks-deployer-*"
+      ],
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalArn": "arn:aws:iam::*:role/AWSControlTowerExecution" }
+      }
+    }
+  ]
+}

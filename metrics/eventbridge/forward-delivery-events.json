@@ -1,0 +1,21 @@
+{
+  "Description": "Deployed by StackSets to every account (default bus): forward delivery events to the central evidence bus in Log Archive",
+  "EventPattern": {
+    "source": ["aws.codepipeline", "aws.codebuild", "aws.codedeploy", "aws.ecs", "aws.signer", "aws.inspector2"],
+    "detail-type": [
+      "CodePipeline Pipeline Execution State Change",
+      "CodePipeline Action Execution State Change",
+      "CodeBuild Build State Change",
+      "CodeDeploy Deployment State-change Notification",
+      "ECS Service Deployment State Change",
+      "Inspector2 Finding"
+    ]
+  },
+  "Targets": [
+    {
+      "Id": "central-evidence-bus",
+      "Arn": "arn:aws:events:ap-southeast-1:333333333333:event-bus/acme-delivery-events",
+      "RoleArn": "arn:aws:iam::${AWS::AccountId}:role/acme-event-forwarder"
+    }
+  ]
+}

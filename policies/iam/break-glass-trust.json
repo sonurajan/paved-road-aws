@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyFromSecurityAccountWithMfaAndIncident",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::444444444444:role/acme-break-glass-broker" },
+      "Action": ["sts:AssumeRole", "sts:SetSourceIdentity", "sts:TagSession"],
+      "Condition": {
+        "Bool": { "aws:MultiFactorAuthPresent": "true" },
+        "StringLike": { "aws:RequestTag/incident-id": "INC-*", "sts:SourceIdentity": "*@acme.example" },
+        "NumericLessThanEquals": { "sts:DurationSeconds": "3600" }
+      }
+    }
+  ]
+}

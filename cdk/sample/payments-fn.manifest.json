@@ -1,0 +1,7 @@
+{
+  "bucket": "acme-signed-artifacts-222222222222",
+  "key": "payments/payments-fn/signed/7e1b2c3d.zip",
+  "objectVersion": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY",
+  "commit": "7e1b2c3d4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+  "sbomUri": "s3://acme-delivery-evidence-333333333333/sbom/payments-fn/7e1b2c3d.cdx.json"
+}
