@@ -4,7 +4,9 @@ Submission for the **DevOps Engineer Senior (DO-SR)** technical assessment.
 **Selected cloud: AWS.** All account IDs, names and ARNs are fictitious.
 
 - **Read first:** [`docs/submission.pdf`](docs/submission.pdf) (source: [`docs/submission.md`](docs/submission.md))
-- **Architecture diagram:** [`diagrams/architecture.png`](diagrams/architecture.png) / `.svg`, drawn as code in [`diagrams/architecture.py`](diagrams/architecture.py)
+- **Architecture diagram:** [`diagrams/architecture.svg`](diagrams/architecture.svg) (animated flows, open in a browser) / [`.png`](diagrams/architecture.png) (static, used in the PDF). Editable source: [`diagrams/architecture.drawio`](diagrams/architecture.drawio) (draw.io / diagrams.net, official AWS icon set)
+
+[![Architecture: animated flows](diagrams/architecture.svg)](diagrams/architecture.svg)
 
 ## Deliverables map
 
@@ -40,13 +42,13 @@ pipelines/
   emergency/          expedited-path policy, break-glass alert rule
 metrics/              EventBridge forwarding rule, Athena tables, DORA and control queries
 docs/                 submission + runbooks
-diagrams/             architecture as code
+diagrams/             architecture diagram (draw.io source + animated SVG + static PNG)
 tools/validate.sh     runs every local check
 ```
 
 ## Validation (offline, no AWS account needed)
 
-Prerequisites: Node.js 20+, Python 3.11+ with `pyyaml`, [cfn-guard v3](https://github.com/aws-cloudformation/cloudformation-guard), [Kyverno CLI](https://github.com/kyverno/kyverno) 1.16+. For the diagram only: Graphviz and `pip install diagrams`.
+Prerequisites: Node.js 20+, Python 3.11+ with `pyyaml`, [cfn-guard v3](https://github.com/aws-cloudformation/cloudformation-guard), [Kyverno CLI](https://github.com/kyverno/kyverno) 1.16+.
 
 ```bash
 ./tools/validate.sh            # set CFN_GUARD=/path/to/cfn-guard KYVERNO=/path/to/kyverno if not on PATH
@@ -65,7 +67,15 @@ What it checks, and the result at submission time:
 | Vulnerability gate (KEV, fix availability, per-service and expiring exceptions) | `python3 -m unittest` | 6/6 pass |
 | Shell, Python, JSON, YAML syntax | see script | OK |
 
-Render the diagram again: `cd diagrams && python3 architecture.py png && python3 architecture.py svg`.
+Edit the diagram in [diagrams.net](https://app.diagrams.net) or the VS Code "Draw.io Integration" extension by opening `diagrams/architecture.drawio`. Export it again with the draw.io desktop CLI:
+
+```bash
+cd diagrams
+drawio -x -f svg --svg-theme light -o architecture.svg architecture.drawio   # animated flows
+drawio -x -f png -s 2 -o architecture.png architecture.drawio                 # static, for the PDF
+```
+
+The PNG for the PDF is exported with the flow animation switched off (Edit Style, remove `flowAnimation=1`), so lines print as solid and dashed exactly as in the legend.
 
 To try a single blueprint:
 

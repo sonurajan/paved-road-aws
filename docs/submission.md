@@ -29,10 +29,10 @@ The platform puts **controls in AWS** and **convenience in versioned templates**
 # 2. Reference architecture
 
 ::: {.diagram-page}
-![Mandatory architecture diagram. Full resolution: `diagrams/architecture.svg` / `.png`; source: `diagrams/architecture.py`.](../diagrams/architecture.png)
+![Mandatory architecture diagram. Animated version: `diagrams/architecture.svg`; editable source: `diagrams/architecture.drawio` (draw.io, official AWS icons).](../diagrams/architecture.png)
 :::
 
-**Trust boundaries (cluster borders).** (1) The external source host sits outside AWS. Its only path in is CodeConnections into the Delivery account. (2) The AWS Organization. (3) Each OU has its own SCPs. (4) Each account is a hard IAM boundary. Workload accounts trust only the Delivery account's CDK roles for deployment. (5) Inside a workload account, the VPC separates the internet-facing ALB from private tasks, and the test listener is reachable only from inside the VPC.
+**Trust boundaries (box borders).** (1) The external source host sits outside AWS. Its only path in is CodeConnections into the Delivery account. (2) The AWS Organization. (3) Each OU has its own SCPs. (4) Each account is a hard IAM boundary. Workload accounts trust only the Delivery account's CDK roles for deployment. (5) Inside a workload account, the VPC separates the internet-facing ALB from private tasks, and the test listener is reachable only from inside the VPC.
 
 **Traffic direction.** Customer ingress: Internet → ALB :443 (TLS 1.2+, WAF optional) → ECS tasks in private subnets → Aurora. Egress: tasks reach AWS APIs only through VPC endpoints (ECR, S3, Logs, STS). Internet egress goes through one NAT gateway per AZ and AWS Network Firewall with a domain allow-list. Deployment traffic flows one way, from Delivery into workload accounts. Workload accounts never call back into Delivery.
 
