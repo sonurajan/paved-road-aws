@@ -135,7 +135,7 @@ Full runbook: `docs/runbooks/progressive-delivery.md`. Two compute types are sho
 | Steps | test traffic → lifecycle hook smoke test → 10% for 10 min → 100% → 15 min bake | pre-traffic hook → 10% for 5 min → 100% |
 | Rollback signals | per-target-group 5xx rate > 1% (2 of 3 one-minute periods, ≥20 req/min); p99 > 1.2 s; circuit breaker | error rate > 0.5% (2 of 2); any throttle; p99 duration > 800 ms |
 | Automatic action | ECS `ROLLBACK_ON_ALARM`: traffic returns to blue, green scaled in | CodeDeploy auto-rollback on alarm/failure: alias back to previous version |
-| Why these numbers | baseline SLO 99.9% → 1% is 10× the error budget burn; 20 req/min floor prevents false trips at low traffic | same reasoning; throttles indicate concurrency misconfig |
+| Why these numbers | 99.9% SLO → 1% is a 10× error-budget burn; 20 req/min floor stops single-error trips on idle traffic (worked numbers in `docs/calculations.md`) | same reasoning; throttles indicate concurrency misconfig |
 
 Alarms are evaluated **per target group**, so a 10% canary failing 100% is not hidden by 90% healthy traffic (unit-tested).
 
@@ -224,7 +224,7 @@ Full runbook: `docs/runbooks/compromised-dependency.md`. **Investigate**: query 
 
 **Day-two.** Platform on-call covers pipelines and templates. Pipeline failures caused by the platform are tracked as platform incidents. Templates are released through the paved road themselves (canary to pilot teams first).
 
-**Cost (approximate, ap-southeast-1, list prices; verify with AWS Pricing Calculator).** CodePipeline V2 is billed per action-minute, and CodeBuild per build-minute (general1.small/medium). For 40 teams × ~10 builds/day the expected order of magnitude is low thousands of USD per month. Inspector, ECR storage, Firehose and S3 evidence are smaller lines. The largest platform-driven cost is per-AZ NAT gateways in prod, which is a deliberate resilience trade-off (non-prod uses one). Evidence moves to Glacier Instant Retrieval after 90 days.
+**Cost.** CI/CD layer is about **$2.9k/month** for 60 services and about 7,900 pipeline runs a month: CodeBuild about $1.7k and CodePipeline V2 about $1.2k. The calculation and its assumptions are in `docs/calculations.md` and `tools/cost_estimate.py` (us-east-1 list prices; verify for ap-southeast-1). Inspector, ECR storage, Firehose and S3 evidence are smaller lines. The largest platform-driven cost is per-AZ NAT gateways in prod, which is a deliberate resilience trade-off (non-prod uses one). Evidence moves to Glacier Instant Retrieval after 90 days.
 
 # 11. Validation, assumptions, limitations
 
@@ -250,6 +250,7 @@ Full runbook: `docs/runbooks/compromised-dependency.md`. **Investigate**: query 
 - Amazon ECR managed signing: <https://docs.aws.amazon.com/AmazonECR/latest/userguide/managed-signing.html>; `describe-image-signing-status`: <https://docs.aws.amazon.com/cli/latest/reference/ecr/describe-image-signing-status.html>
 - Amazon Inspector CycloneDX namespace (SBOM scan properties): <https://docs.aws.amazon.com/inspector/latest/user/cyclonedx-namespace.html>
 - AWS Proton deprecation: <https://docs.aws.amazon.com/proton/latest/userguide/proton-end-of-support.html>
+- AWS CodePipeline pricing: <https://aws.amazon.com/codepipeline/pricing>; AWS CodeBuild pricing: <https://aws.amazon.com/codebuild/pricing>
 - AWS CDK v2 (`aws-cdk-lib` 2.279.0) API reference; AWS CloudFormation Guard v3; Kyverno 1.16; Argo Rollouts CloudWatch metric provider; DORA metric definitions (dora.dev).
 
 **AI assistance disclosure.** This submission was prepared with help from an AI assistant (Anthropic Claude), used for drafting text, generating code and policy examples, and running the local validation. The candidate reviewed the design decisions, trade-offs and code, and can explain and defend them.

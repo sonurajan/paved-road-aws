@@ -16,6 +16,7 @@ Submission for the **DevOps Engineer Senior (DO-SR)** technical assessment.
 | Emergency change workflow | `docs/runbooks/emergency-change.md`, `pipelines/emergency/` |
 | Metrics and adoption plan | `docs/submission.md` §7–8, `metrics/athena/*.sql`, `metrics/eventbridge/` |
 | Mandatory architecture diagram | `diagrams/` |
+| Calculations (cost, rollback thresholds) | `docs/calculations.md`, `tools/cost_estimate.py` |
 | DevSecOps view (threat model, risk policy, compromise response) | `docs/submission.md` §9, `docs/runbooks/compromised-dependency.md`, `pipelines/security/` |
 
 ## Repository layout
@@ -80,6 +81,14 @@ npx cdk synth Payments-PaymentsFn-Pipeline/Prod/Function
 2. Bootstrap each workload account: `cdk bootstrap aws://<acct>/ap-southeast-1 --trust 111111111111 --cloudformation-execution-policies <boundary-scoped policy>`.
 3. Deploy `Platform-Evidence` to Log Archive, then each `*-Pipeline` stack to Delivery. Pipelines self-mutate from then on.
 4. Register `policies/guard/acme-paved-road.guard` as a CloudFormation Guard Hook (account-level, all workload accounts) through StackSets.
+
+## Omitted boilerplate
+
+These belong to each team's own repository, so they are deliberately not included here:
+
+- Application code, `Dockerfile` and the `Makefile` targets the gates call (`make test`, `make package`, `make contract-test`, `make integration-test`).
+- `package.json` and lockfiles of the team apps. `check_lockfile_sources.py` skips projects that have no `package-lock.json`.
+- Tool installation inside the CodeBuild image (gitleaks, inspector-sbomgen, kubectl, the Argo Rollouts plugin). In a real setup these are baked into a platform-owned CodeBuild image pinned by digest.
 
 ## Known limitations
 
