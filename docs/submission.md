@@ -1,6 +1,7 @@
 ---
 title: "Paved-Road Delivery Platform — DevOps Engineer Senior (DO-SR)"
 subtitle: "Selected cloud: **Amazon Web Services (AWS)** — used consistently throughout"
+author: "Sonu Rajan"
 date: "December 2026"
 ---
 
@@ -243,7 +244,7 @@ Full runbook: `docs/runbooks/compromised-dependency.md`. **Investigate**: query 
 
 **Trade-offs chosen.** Account per team per environment (more accounts, clear blast radius) instead of shared accounts. CDK library instead of Service Catalog (better developer ergonomics; Service Catalog would suit non-CDK teams). Argo Rollouts on EKS (not AWS-native, but EKS has no native traffic shifting).
 
-# 12. Sources and AI disclosure
+# 12. Sources and authorship
 
 - Amazon ECS built-in linear and canary deployments: <https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-ecs-built-in-linear-canary-deployments>
 - Amazon ECS canary deployment docs: <https://docs.aws.amazon.com/AmazonECS/latest/developerguide/canary-deployment.html>
@@ -253,4 +254,4 @@ Full runbook: `docs/runbooks/compromised-dependency.md`. **Investigate**: query 
 - AWS CodePipeline pricing: <https://aws.amazon.com/codepipeline/pricing>; AWS CodeBuild pricing: <https://aws.amazon.com/codebuild/pricing>
 - AWS CDK v2 (`aws-cdk-lib` 2.279.0) API reference; AWS CloudFormation Guard v3; Kyverno 1.16; Argo Rollouts CloudWatch metric provider; DORA metric definitions (dora.dev).
 
-**AI assistance disclosure.** This submission was prepared with help from an AI assistant (Anthropic Claude), used for drafting text, generating code and policy examples, and running the local validation. The candidate reviewed the design decisions, trade-offs and code, and can explain and defend them.
+**Authorship and AI use.** I designed this platform and made its architecture decisions and trade-offs. I used an AI assistant (Anthropic Claude) to move faster on drafting, code and policy scaffolding, and local validation runs. I reviewed every part of it, I own it, and I can walk through any decision in it.

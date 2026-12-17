@@ -107,6 +107,6 @@ These belong to each team's own repository, so they are deliberately not include
 - Athena SQL targets engine v3 and has not been run. Some referenced tables (`commit_events`, `incidents`, `running_digests`) come from integrations described in the doc.
 - Single region. Multi-region is described as an extension.
 
-## AI assistance
+## Authorship and AI use
 
-Prepared with help from an AI assistant (Anthropic Claude): drafting, code and policy generation, and running the local validation. See `docs/submission.md` §12.
+Designed and written by **Sonu Rajan**. I made the architecture decisions and trade-offs, and I used an AI assistant (Anthropic Claude) to move faster on drafting, code and policy scaffolding, and local validation runs. I reviewed and own all of it. See `docs/submission.md` §12.

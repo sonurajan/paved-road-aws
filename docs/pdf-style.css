@@ -4,7 +4,8 @@ h1 { font-size: 15pt; border-bottom: 2px solid #1f5fbf; padding-bottom: 3px; mar
 h2 { font-size: 12pt; margin-top: 12px; page-break-after: avoid; }
 header h1.title { font-size: 20pt; border: none; margin-bottom: 2px; }
 header .subtitle { font-size: 12pt; color: #1f5fbf; margin: 0; }
-header .date { color: #555; }
+header .author { font-size: 13pt; font-weight: bold; color: #1b1f24; margin: 8px 0 0; }
+header .date { color: #555; margin-top: 2px; }
 table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 8.4pt; page-break-inside: auto; }
 th, td { border: 1px solid #c9d1d9; padding: 3px 5px; vertical-align: top; text-align: left; }
 th { background: #eef3fb; }
